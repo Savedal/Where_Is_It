@@ -1,0 +1,13 @@
+# Flipper Apps Catalog manifest (prepared, not yet submitted).
+# Before submitting: create the GitHub repository, add real qFlipper
+# screenshots under screenshots/ and set commit_sha to the release commit.
+sourcecode:
+  type: git
+  location:
+    origin: https://github.com/Savedal/Where_Is_It.git
+    commit_sha: "0000000000000000000000000000000000000000"
+short_description: Home inventory lookup - find where you put things
+description: "@README.md"
+changelog: "@CHANGELOG.md"
+screenshots:
+  - screenshots/ss0.png
