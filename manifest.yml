@@ -5,7 +5,7 @@ sourcecode:
   type: git
   location:
     origin: https://github.com/Savedal/Where_Is_It.git
-    commit_sha: "0000000000000000000000000000000000000000"
+    commit_sha: 9a4faf488048d8648fb4221aad6235d2b81d5f61
 short_description: Home inventory lookup - find where you put things
 description: "@README.md"
 changelog: "@CHANGELOG.md"
