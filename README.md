@@ -56,4 +56,6 @@ before any submission.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+Copyright (C) 2026 Savedal
+
+GPL-3.0 — see [LICENSE](LICENSE).
