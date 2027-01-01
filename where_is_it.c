@@ -289,42 +289,49 @@ static void draw_callback(Canvas* canvas, void* ctx) {
         for(uint8_t row = 0; row < 4; row++) {
             uint16_t idx = (uint16_t)(app->top + row);
             if(idx >= app->filtered_count) break;
-            uint8_t y = (uint8_t)(26 + row * 11);
+            uint8_t y = (uint8_t)(24 + row * 10);
             if(idx == app->sel) {
-                canvas_draw_box(canvas, 2, y - 8, 124, 11);
+                canvas_draw_box(canvas, 2, y - 8, 124, 10);
                 canvas_set_color(canvas, ColorWhite);
             }
             char name[24];
             snprintf(name, sizeof(name), "%s", app->items[app->filtered[idx]].name);
+            // trim to the screen width so rows never run under the counter
+            while(name[0] && canvas_string_width(canvas, name) > 114) {
+                name[strlen(name) - 1] = '\0';
+            }
             canvas_draw_str(canvas, 8, y, name);
             canvas_set_color(canvas, ColorBlack);
         }
-        // position indicator
+        // position indicator, in its own footer line below the rows
         snprintf(buf, sizeof(buf), "%u/%u", app->sel + 1, app->filtered_count);
-        canvas_draw_str_aligned(canvas, 126, 62, AlignRight, AlignBottom, buf);
+        canvas_draw_str_aligned(canvas, 126, 63, AlignRight, AlignBottom, buf);
         break;
     }
     case ScreenLetter: {
         draw_header(canvas, "Search by letter");
-        canvas_set_font(canvas, FontBigNumbers);
+        // FontBigNumbers has digits only, so the letter needs FontKeyboard
+        canvas_set_font(canvas, FontKeyboard);
         char letter_str[2] = {app->letter, '\0'};
-        canvas_draw_str_aligned(canvas, 64, 20, AlignCenter, AlignTop, letter_str);
+        canvas_draw_str_aligned(canvas, 64, 18, AlignCenter, AlignTop, letter_str);
         canvas_set_font(canvas, FontSecondary);
+        canvas_draw_str_aligned(canvas, 30, 26, AlignCenter, AlignCenter, "<");
+        canvas_draw_str_aligned(canvas, 98, 26, AlignCenter, AlignCenter, ">");
         snprintf(buf, sizeof(buf), "%u items", count_letter(app, app->letter));
-        canvas_draw_str_aligned(canvas, 64, 46, AlignCenter, AlignTop, buf);
-        canvas_draw_str_aligned(canvas, 64, 58, AlignCenter, AlignTop, "< > letter   OK: show");
+        canvas_draw_str_aligned(canvas, 64, 44, AlignCenter, AlignTop, buf);
+        canvas_draw_str_aligned(canvas, 64, 63, AlignCenter, AlignBottom, "< > letter   OK: show");
         break;
     }
     case ScreenDetail: {
         Item* item = &app->items[app->filtered[app->sel]];
         draw_header(canvas, "Found it!");
         canvas_set_font(canvas, FontSecondary);
-        uint8_t y = draw_wrapped(canvas, item->name, 4, 23, 21, 10, 2);
-        canvas_draw_str(canvas, 4, (uint8_t)(y + 2), "Location:");
+        uint8_t y = draw_wrapped(canvas, item->name, 4, 22, 21, 9, 2);
+        canvas_draw_str(canvas, 4, (uint8_t)(y + 1), "Location:");
         canvas_set_font(canvas, FontPrimary);
-        draw_wrapped(canvas, item->loc, 4, (uint8_t)(y + 15), 17, 12, 2);
-        canvas_set_font(canvas, FontSecondary);
-        canvas_draw_str(canvas, 4, 62, "Back: list");
+        // up to two location lines, ending above the screen edge;
+        // no footer here, it used to overlap the location text
+        draw_wrapped(canvas, item->loc, 4, (uint8_t)(y + 13), 17, 10, 2);
         break;
     }
     case ScreenHelp:

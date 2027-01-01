@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1
+
+- Fix overlapping text: the letter in Search by letter is now drawn
+  with a font that has letters, the list counter sits in its own
+  footer line, long names are trimmed to the screen width, and the
+  detail screen no longer draws the footer over the location.
+
 ## 1.0
 
 - First release: browse and letter-search a home inventory list
