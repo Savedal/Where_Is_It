@@ -14,9 +14,9 @@ apps_data/where_is_it/items.txt
 On first run the app creates that file with a few examples. Edit it on
 your PC, one item per line, name and location separated by a pipe:
 
-    Passport|Desk, top drawer
-    Spare keys|Kitchen, blue box
-    Cloudpunk (DVD)|DVD-004, slot 12
+- Passport|Desk, top drawer
+- Spare keys|Kitchen, blue box
+- Cloudpunk (DVD)|DVD-004, slot 12
 
 Lines starting with a hash sign are ignored. Semicolons and commas
 also work as separators, so a simple two-column CSV can be dropped in
