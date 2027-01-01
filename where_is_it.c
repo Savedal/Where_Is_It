@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define MAX_ITEMS 300
+#define MAX_ITEMS 600
 #define NAME_LEN 36
 #define LOC_LEN 44
 #define DATA_DIR EXT_PATH("apps_data/where_is_it")

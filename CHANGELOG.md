@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2
+
+- Raise the list limit from 300 to 600 items.
+
 ## 1.1
 
 - Fix overlapping text: the letter in Search by letter is now drawn
