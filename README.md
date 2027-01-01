@@ -25,7 +25,7 @@ Cloudpunk (DVD)|DVD-004, slot 12
 
 Lines starting with `#` are ignored. `;` and `,` also work as
 separators, so a simple two-column CSV can be dropped in as-is.
-Up to 600 items, sorted alphabetically by the app.
+Up to 1000 items, sorted alphabetically by the app.
 
 ## Controls
 

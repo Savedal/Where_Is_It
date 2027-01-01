@@ -6,12 +6,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-#define MAX_ITEMS 600
+#define MAX_ITEMS 1000
 #define NAME_LEN 36
 #define LOC_LEN 44
 #define DATA_DIR EXT_PATH("apps_data/where_is_it")
 #define DATA_FILE EXT_PATH("apps_data/where_is_it/items.txt")
-#define MAX_FILE_SIZE (48 * 1024)
 
 typedef enum {
     ScreenMenu,
@@ -95,44 +94,33 @@ static void copy_trimmed(char* dst, size_t dst_size, const char* src, size_t len
     dst[len] = '\0';
 }
 
-static void parse_buffer(App* app, char* buf, size_t size) {
-    app->item_count = 0;
-    size_t pos = 0;
-    while(pos < size && app->item_count < MAX_ITEMS) {
-        size_t start = pos;
-        while(pos < size && buf[pos] != '\n') pos++;
-        size_t len = pos - start;
-        if(pos < size) pos++; // skip newline
-        char* line = buf + start;
-        // trim leading spaces for comment/empty check
-        size_t off = 0;
-        while(off < len && (line[off] == ' ' || line[off] == '\t')) off++;
-        if(off >= len || line[off] == '#' || line[off] == '\r') continue;
-        // find separator: | preferred, then ; then ,
-        char* sep = NULL;
-        const char seps[] = {'|', ';', ','};
-        for(size_t s = 0; s < sizeof(seps) && !sep; s++) {
-            for(size_t i = off; i < len; i++) {
-                if(line[i] == seps[s]) {
-                    sep = line + i;
-                    break;
-                }
+static void parse_line(App* app, char* line, size_t len) {
+    if(app->item_count >= MAX_ITEMS) return;
+    size_t off = 0;
+    while(off < len && (line[off] == ' ' || line[off] == '\t')) off++;
+    if(off >= len || line[off] == '#' || line[off] == '\r') return;
+    // find separator: | preferred, then ; then ,
+    char* sep = NULL;
+    const char seps[] = {'|', ';', ','};
+    for(size_t s = 0; s < sizeof(seps) && !sep; s++) {
+        for(size_t i = off; i < len; i++) {
+            if(line[i] == seps[s]) {
+                sep = line + i;
+                break;
             }
         }
-        Item* item = &app->items[app->item_count];
-        if(sep) {
-            copy_trimmed(item->name, NAME_LEN, line + off, (size_t)(sep - (line + off)));
-            copy_trimmed(
-                item->loc, LOC_LEN, sep + 1, len - (size_t)(sep + 1 - line));
-        } else {
-            copy_trimmed(item->name, NAME_LEN, line + off, len - off);
-            snprintf(item->loc, LOC_LEN, "-");
-        }
-        if(item->name[0] == '\0') continue;
-        if(item->loc[0] == '\0') snprintf(item->loc, LOC_LEN, "-");
-        app->item_count++;
     }
-    sort_items(app->items, app->item_count);
+    Item* item = &app->items[app->item_count];
+    if(sep) {
+        copy_trimmed(item->name, NAME_LEN, line + off, (size_t)(sep - (line + off)));
+        copy_trimmed(item->loc, LOC_LEN, sep + 1, len - (size_t)(sep + 1 - line));
+    } else {
+        copy_trimmed(item->name, NAME_LEN, line + off, len - off);
+        snprintf(item->loc, LOC_LEN, "-");
+    }
+    if(item->name[0] == '\0') return;
+    if(item->loc[0] == '\0') snprintf(item->loc, LOC_LEN, "-");
+    app->item_count++;
 }
 
 static void load_items(App* app) {
@@ -164,20 +152,35 @@ static void load_items(App* app) {
         }
     }
 
-    char* buf = malloc(MAX_FILE_SIZE + 1);
-    size_t total = 0;
-    while(total < MAX_FILE_SIZE) {
-        size_t read = storage_file_read(file, buf + total, MAX_FILE_SIZE - total);
-        if(read == 0) break;
-        total += read;
+    // stream the file line by line: no big buffer, so the item
+    // array can hold up to MAX_ITEMS entries within the app heap
+    app->item_count = 0;
+    char chunk[256];
+    char line[160];
+    size_t line_len = 0;
+    bool line_overflow = false;
+    size_t read;
+    while((read = storage_file_read(file, chunk, sizeof(chunk))) > 0) {
+        for(size_t i = 0; i < read; i++) {
+            char c = chunk[i];
+            if(c == '\n') {
+                if(!line_overflow) parse_line(app, line, line_len);
+                line_len = 0;
+                line_overflow = false;
+            } else if(line_len < sizeof(line)) {
+                line[line_len++] = c;
+            } else {
+                line_overflow = true;
+            }
+        }
+        if(app->item_count >= MAX_ITEMS) break;
     }
-    buf[total] = '\0';
+    if(line_len > 0 && !line_overflow) parse_line(app, line, line_len);
     storage_file_close(file);
     storage_file_free(file);
     furi_record_close(RECORD_STORAGE);
 
-    parse_buffer(app, buf, total);
-    free(buf);
+    sort_items(app->items, app->item_count);
 }
 
 static void build_filter_all(App* app) {

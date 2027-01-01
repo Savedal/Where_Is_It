@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3
+
+- Raise the list limit to 1000 items; the file is now read line by
+  line instead of into one big buffer, to stay within the app heap.
+
 ## 1.2
 
 - Raise the list limit from 300 to 600 items.
